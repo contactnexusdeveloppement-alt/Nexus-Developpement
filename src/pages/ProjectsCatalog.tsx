@@ -4,7 +4,7 @@ import { ArrowUpRight, ArrowLeft, ExternalLink } from "lucide-react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useId, useRef } from "react";
 import { Link } from "react-router-dom";
-import { projects, ctaProject, clientProjects, isExternalUrl, Project } from "@/data/projects";
+import { projects, ctaProject, isExternalUrl, Project } from "@/data/projects";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import AnimatedBackground from "@/components/AnimatedBackground";
@@ -133,8 +133,8 @@ const CatalogProjectCard = ({ project, index }: { project: Project; index: numbe
                     <div className="relative aspect-[8/5] overflow-hidden transform transition-transform duration-300" style={{ transform: "translateZ(30px)" }}>
                         <div className="absolute top-4 left-4 z-20">
                             {isExternalUrl(project.url) ? (
-                                <Badge className="bg-emerald-600 text-white border border-emerald-400 shadow-md">
-                                    Client réel
+                                <Badge className={project.ownBrand ? "bg-blue-700 text-white border border-blue-400 shadow-md" : "bg-emerald-600 text-white border border-emerald-400 shadow-md"}>
+                                    {project.ownBrand ? "Notre propre boutique" : "Client réel"}
                                 </Badge>
                             ) : null}
                         </div>
@@ -202,9 +202,9 @@ const ProjectsCatalog = () => {
         "@context": "https://schema.org",
         "@type": "ItemList",
         name: "Réalisations Nexus Développement",
-        description: "Sites clients conçus et mis en ligne par Nexus Développement.",
-        numberOfItems: clientProjects.length,
-        itemListElement: clientProjects.map((project, index) => ({
+        description: "Sites conçus et mis en ligne par Nexus Développement.",
+        numberOfItems: projects.length,
+        itemListElement: projects.map((project, index) => ({
             "@type": "ListItem",
             position: index + 1,
             name: project.title,
@@ -215,7 +215,7 @@ const ProjectsCatalog = () => {
     return (
         <div className="min-h-screen text-white relative overflow-x-hidden">
             <SEO
-                title="Nos réalisations : sites clients en ligne | Nexus Développement"
+                title="Nos réalisations : sites en ligne | Nexus Développement"
                 description="Sites réalisés par Nexus Développement et en ligne : boutiques e-commerce, salle de sport, pizzeria, atelier de pâtisserie. Visitez-les et demandez votre devis."
                 type="website"
                 canonical="/catalogue"
@@ -257,16 +257,16 @@ const ProjectsCatalog = () => {
                                     </span>
                                 </h1>
                                 <p className="text-lg text-gray-400 max-w-2xl leading-relaxed">
-                                    Les sites que nous avons conçus pour nos clients, en ligne aujourd'hui. Cliquez sur
-                                    une carte pour visiter le site.
+                                    Les sites que nous avons conçus pour nos clients, et notre propre boutique. Tous sont en
+                                    ligne : cliquez sur une carte pour les visiter.
                                 </p>
                             </div>
                         </div>
 
                         <p className="hidden md:flex items-baseline gap-2 pb-2 text-right">
-                            <span className="text-3xl font-bold text-cyan-400">{clientProjects.length}</span>
+                            <span className="text-3xl font-bold text-cyan-400">{projects.length}</span>
                             <span className="text-sm text-gray-500 uppercase tracking-widest">
-                                {pluralize(clientProjects.length, "réalisation")}
+                                {pluralize(projects.length, "réalisation")}
                             </span>
                         </p>
                     </div>

@@ -99,7 +99,7 @@ const PricingCard = ({ plan, categoryId, isVisible = true, index = 0 }: PricingC
                         );
                     })()}
                     {plan.additionalInfo && (
-                        <p className="text-xs text-gray-500 mt-2 font-medium">
+                        <p className="text-sm text-gray-200 mt-2 font-medium">
                             {plan.additionalInfo}
                         </p>
                     )}
