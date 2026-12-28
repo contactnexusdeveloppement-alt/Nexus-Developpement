@@ -85,15 +85,13 @@ Maintenance et hébergement : à partir de 50 €/mois selon le pack.
 - /agence-web-montigny-le-bretonneux — Montigny-le-Bretonneux (78180), 8 km d'Élancourt.
 - /agence-web-maurepas — Maurepas (78310), 3 km d'Élancourt.
 
-### Réalisations clients (sites en ligne)
+### Réalisations (sites en ligne)
+- https://bodystart-nutrition.fr/ — BodyStart Nutrition, boutique de compléments alimentaires à Coignières (e-commerce, Click & Collect).
 - https://gym-coach.com/ — Gym Coach, salle de sport indépendante à Coignières (site vitrine, tarifs, inscription).
 - https://www.cookiesjo.fr/ — Cookies Jo, atelier de cookies et spécialités créoles à Chatou (boutique en ligne).
 - https://ilvicolo.fr/ — Il Vicolo, pizzeria italienne à Nancy (réservation, click & collect).
 - https://www.arno-polynice.com/ — Arno Polynice, marque de vêtements sur mesure (e-commerce).
 - https://www.orient-relais.com/ — Orient Relais, produits bio (e-commerce).
-
-### Notre propre boutique
-- https://bodystart-nutrition.fr/ — BodyStart Nutrition, boutique de compléments alimentaires d'Adam Le Charlès, cofondateur de l'agence, à Coignières (e-commerce, Click & Collect).
 
 ### Autres pages
 - / — Accueil de l'agence avec présentation des services et appel à l'action.

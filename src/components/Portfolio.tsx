@@ -125,8 +125,8 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
           <div className="relative aspect-[8/5] overflow-hidden transform transition-transform duration-300" style={{ transform: "translateZ(30px)" }}>
             <div className="absolute top-4 left-4 z-20">
               {isExternalUrl(project.url) ? (
-                <Badge className={project.ownBrand ? "bg-blue-700 text-white border border-blue-400 shadow-md" : "bg-emerald-600 text-white border border-emerald-400 shadow-md"}>
-                  {project.ownBrand ? "Notre propre boutique" : "Client réel"}
+                <Badge className="bg-emerald-600 text-white border border-emerald-400 shadow-md">
+                  Site en ligne
                 </Badge>
               ) : null}
             </div>
@@ -210,7 +210,7 @@ const Portfolio = () => {
             </span>
           </h2>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-            Des sites clients en ligne, que vous pouvez visiter : commerces, restauration, sport,
+            Des sites en ligne, que vous pouvez visiter : commerces, restauration, sport,
             e-commerce. Design sur-mesure et rigueur technique.
           </p>
         </motion.div>
