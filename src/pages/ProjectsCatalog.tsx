@@ -133,8 +133,8 @@ const CatalogProjectCard = ({ project, index }: { project: Project; index: numbe
                     <div className="relative aspect-[8/5] overflow-hidden transform transition-transform duration-300" style={{ transform: "translateZ(30px)" }}>
                         <div className="absolute top-4 left-4 z-20">
                             {isExternalUrl(project.url) ? (
-                                <Badge className={project.ownBrand ? "bg-blue-700 text-white border border-blue-400 shadow-md" : "bg-emerald-600 text-white border border-emerald-400 shadow-md"}>
-                                    {project.ownBrand ? "Notre propre boutique" : "Client réel"}
+                                <Badge className="bg-emerald-600 text-white border border-emerald-400 shadow-md">
+                                    Site en ligne
                                 </Badge>
                             ) : null}
                         </div>
@@ -257,8 +257,8 @@ const ProjectsCatalog = () => {
                                     </span>
                                 </h1>
                                 <p className="text-lg text-gray-400 max-w-2xl leading-relaxed">
-                                    Les sites que nous avons conçus pour nos clients, et notre propre boutique. Tous sont en
-                                    ligne : cliquez sur une carte pour les visiter.
+                                    Les sites que nous avons conçus, en ligne aujourd'hui. Cliquez sur une carte pour les
+                                    visiter.
                                 </p>
                             </div>
                         </div>

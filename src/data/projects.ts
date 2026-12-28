@@ -6,16 +6,24 @@ export type Project = {
     technologies: string[];
     category: string;
     altText: string;
-    /** Boutique appartenant à un fondateur de l'agence : jamais présentée ni comptée comme un client. */
-    ownBrand?: boolean;
 };
 
 /**
- * Réalisations en ligne : sites clients d'abord, puis la boutique d'un fondateur (`ownBrand`). Captures en
+ * Réalisations en ligne. L'accueil affiche les 5 premières, le catalogue les affiche toutes.
  * 800×500 WebP dans public/projects/ : en cas de refonte d'un site client,
  * refaire la capture et incrémenter le paramètre ?v= pour casser le cache.
  */
 export const projects: Project[] = [
+    {
+        title: "BodyStart Nutrition",
+        description:
+            "Boutique en ligne d'une enseigne de compléments alimentaires à Coignières : catalogue, packs, Click & Collect et livraison, synchronisés avec la boutique physique.",
+        image: "/projects/bodystart.webp?v=4",
+        url: "https://bodystart-nutrition.fr/",
+        technologies: ["Next.js", "Shopify", "Vercel"],
+        category: "E-commerce",
+        altText: "Page d'accueil de la boutique BodyStart Nutrition",
+    },
     {
         title: "Gym Coach",
         description:
@@ -66,21 +74,7 @@ export const projects: Project[] = [
         category: "E-commerce",
         altText: "Capture d'écran du site Orient Relais",
     },
-    {
-        title: "BodyStart Nutrition",
-        description:
-            "La boutique de compléments alimentaires d'Adam, cofondateur de l'agence, à Coignières. Nous vendons aussi en ligne : catalogue, retrait en magasin et livraison.",
-        image: "/projects/bodystart.webp?v=4",
-        url: "https://bodystart-nutrition.fr/",
-        technologies: ["Next.js", "Shopify", "Vercel"],
-        category: "E-commerce",
-        altText: "Page d'accueil de la boutique BodyStart Nutrition",
-        ownBrand: true,
-    },
 ];
-
-/** Sites livrés à de vrais clients, sans la boutique d'un fondateur (les démos ont été retirées le 28/10/2026). */
-export const clientProjects = projects.filter((project) => !project.ownBrand);
 
 /** Site externe (client) : ouvre une nouvelle fenêtre. Sinon route interne ou ancre. */
 export const isExternalUrl = (url: string) => /^https?:\/\//i.test(url);

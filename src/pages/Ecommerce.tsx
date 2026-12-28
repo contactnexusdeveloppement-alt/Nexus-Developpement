@@ -138,7 +138,7 @@ const Ecommerce = () => {
                 <span className="text-3xl md:text-5xl text-blue-200/50">Vendre en ligne, sans friction</span>
               </h1>
               <p className="text-xl text-blue-100/70 leading-relaxed mb-10 max-w-lg">
-                Trois boutiques clientes en ligne : Cookies Jo, Arno Polynice, Orient Relais. Et la nôtre, BodyStart Nutrition.
+                Quatre boutiques en ligne : BodyStart Nutrition, Cookies Jo, Arno Polynice, Orient Relais.
                 Catalogue, paiement, logistique : une boutique pensée pour convertir et simple à gérer au quotidien.
               </p>
               <div className="flex flex-wrap gap-4">
@@ -200,8 +200,8 @@ const Ecommerce = () => {
           {/* Réalisations e-commerce */}
           <div id="realisations" className="mb-32 scroll-mt-32">
             <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-5xl font-bold mb-6 text-white">Trois boutiques clientes, et la nôtre</h2>
-              <p className="text-blue-200/60 max-w-2xl mx-auto">Toutes sont en ligne : cliquez pour les visiter. BodyStart Nutrition appartient à Adam, cofondateur de l'agence.</p>
+              <h2 className="text-3xl md:text-5xl font-bold mb-6 text-white">Quatre boutiques en ligne</h2>
+              <p className="text-blue-200/60 max-w-2xl mx-auto">Conçues par notre agence. Cliquez pour les visiter.</p>
             </div>
             <div className="grid md:grid-cols-2 gap-8">
               {shopProjects.map((project, index) => (

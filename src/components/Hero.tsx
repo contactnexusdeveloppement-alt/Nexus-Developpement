@@ -3,7 +3,7 @@ import { intro } from "@/lib/motion";
 import { useTypewriter } from "@/hooks/useTypewriter";
 import { scrollToId } from "@/components/HashScroll";
 import { motion } from "framer-motion";
-import { clientProjects } from "@/data/projects";
+import { projects } from "@/data/projects";
 import { useState, useEffect } from "react";
 
 const Hero = () => {
@@ -77,7 +77,7 @@ const Hero = () => {
           </div>
 
           <p className="mt-10 text-sm text-gray-400">
-            {clientProjects.length} sites clients en ligne · Basés à Élancourt (78) · E-commerce, automatisation et
+            {projects.length} sites en ligne · Basés à Élancourt (78) · E-commerce, automatisation et
             applications sur étude
           </p>
         </motion.div>
