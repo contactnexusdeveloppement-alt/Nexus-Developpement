@@ -71,7 +71,7 @@ export const LOCAL_CITIES: LocalCity[] = [
     postalCode: "78190",
     distanceFromElancourt: "4 km",
     intro:
-      "Vous tenez un commerce, un restaurant ou une PME à Trappes ? Nexus Développement, votre agence web voisine à Élancourt, conçoit pour vous des sites professionnels qui ressortent en tête sur Google et qui convertissent vos visiteurs en clients.",
+      "Vous tenez un commerce, un restaurant ou une PME à Trappes ? Nexus Développement, votre agence web voisine à Élancourt, conçoit pour vous des sites professionnels, préparés pour le référencement local et pensés pour vous apporter des demandes.",
     context:
       "Trappes concentre une grande diversité de TPE et PME (commerces, artisans, restauration, services à la personne). La concurrence sur Google est encore relativement faible sur les requêtes locales, ce qui en fait un excellent terrain pour les commerces qui investissent dans une présence en ligne soignée maintenant.",
     zones: [
@@ -147,7 +147,7 @@ export const LOCAL_CITIES: LocalCity[] = [
     postalCode: "78310",
     distanceFromElancourt: "3 km",
     intro:
-      "Vous êtes commerçant, artisan ou dirigeant de PME à Maurepas ? Nexus Développement, votre agence web voisine à Élancourt, vous aide à passer le cap du digital avec un site clair, rapide et qui apparaît en tête sur Google quand on cherche votre activité.",
+      "Vous êtes commerçant, artisan ou dirigeant de PME à Maurepas ? Nexus Développement, votre agence web voisine à Élancourt, vous aide à passer le cap du digital avec un site clair, rapide et préparé pour le référencement local.",
     context:
       "Maurepas dispose d'un tissu commercial actif autour du centre-ville, de Pariwest et de la Mare aux Saules. Beaucoup de commerces et services locaux n'ont pas encore optimisé leur présence digitale — c'est une fenêtre pour ceux qui investissent dès maintenant dans un site web professionnel et une fiche Google Maps soignée.",
     zones: [

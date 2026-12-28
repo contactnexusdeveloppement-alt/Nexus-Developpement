@@ -125,8 +125,8 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
           <div className="relative aspect-[8/5] overflow-hidden transform transition-transform duration-300" style={{ transform: "translateZ(30px)" }}>
             <div className="absolute top-4 left-4 z-20">
               {isExternalUrl(project.url) ? (
-                <Badge className="bg-emerald-600 text-white border border-emerald-400 shadow-md">
-                  Client réel
+                <Badge className={project.ownBrand ? "bg-blue-700 text-white border border-blue-400 shadow-md" : "bg-emerald-600 text-white border border-emerald-400 shadow-md"}>
+                  {project.ownBrand ? "Notre propre boutique" : "Client réel"}
                 </Badge>
               ) : null}
             </div>

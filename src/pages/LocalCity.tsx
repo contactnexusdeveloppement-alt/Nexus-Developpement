@@ -54,7 +54,7 @@ const LocalCity = ({ slug }: LocalCityProps) => {
     {
       icon: Zap,
       title: "Automatisation",
-      description: `Automatisez devis, factures, relances, onboarding clients. ROI mesurable dès le premier mois pour vos équipes à ${city.name}.`,
+      description: `Automatisez devis, factures, relances, onboarding clients. Moins de tâches répétitives pour vos équipes à ${city.name}.`,
       href: "/automatisation",
       from: "à partir de 450€",
     },
@@ -78,7 +78,7 @@ const LocalCity = ({ slug }: LocalCityProps) => {
     },
     {
       q: `En combien de temps mon site sera-t-il visible sur Google à ${city.name} ?`,
-      a: `L'indexation Google se fait sous 1 à 2 semaines après mise en ligne, à condition que le sitemap soit soumis dans Google Search Console (nous nous en occupons). Pour bien ressortir sur les requêtes locales type "votre métier ${city.name}" ou "votre métier 78", comptez 2 à 4 mois en moyenne avec une stratégie SEO local solide. Les leviers : schemas JSON-LD géolocalisés (LocalBusiness avec areaServed sur ${city.name}), contenu enrichi mentionnant les quartiers et points d'intérêt locaux, citations cohérentes sur les annuaires professionnels (Pages Jaunes, Sortlist, Codeur, Apple Maps) et, en option, l'optimisation de votre fiche Google Business Profile. Pour les requêtes très concurrentielles, l'effort SEO peut s'étaler sur 6 à 9 mois mais les premiers résultats apparaissent toujours dès le 3e mois.`,
+      a: `L'indexation Google se fait sous 1 à 2 semaines après mise en ligne, à condition que le sitemap soit soumis dans Google Search Console (nous nous en occupons). Pour bien ressortir sur les requêtes locales type "votre métier ${city.name}" ou "votre métier 78", comptez 2 à 4 mois en moyenne avec une stratégie SEO local solide. Les leviers : schemas JSON-LD géolocalisés (LocalBusiness avec areaServed sur ${city.name}), contenu enrichi mentionnant les quartiers et points d'intérêt locaux, citations cohérentes sur les annuaires professionnels (Pages Jaunes, Sortlist, Codeur, Apple Maps) et, en option, l'optimisation de votre fiche Google Business Profile. Pour les requêtes très concurrentielles, l'effort SEO peut s'étaler sur 6 à 9 mois. Aucune agence ne peut garantir une position précise sur Google.`,
     },
     {
       q: `Pouvez-vous m'aider à optimiser ma fiche Google Business Profile à ${city.name} ?`,
