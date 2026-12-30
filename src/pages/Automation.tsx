@@ -61,7 +61,7 @@ const Automation = () => {
     ];
 
     return (
-        <div className="min-h-screen relative overflow-x-hidden">
+        <div className="min-h-screen relative overflow-x-hidden overflow-x-clip">
             <SEO
                 title="Automatisation pour TPE et PME | Nexus Développement"
                 description="Automatisez devis, relances, factures et rendez-vous avec Make, Zapier ou n8n. Audit à 390 €, automatisation dès 450 € HT. Agence à Élancourt (78)."

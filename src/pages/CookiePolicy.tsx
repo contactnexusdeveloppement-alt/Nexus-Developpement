@@ -67,7 +67,8 @@ const CookiePolicy = () => {
             dépose <strong className="text-white">aucun cookie</strong> et n'écrit rien sur votre
             appareil : les visites sont comptées à partir d'un hachage anonyme renouvelé chaque jour,
             et seules des statistiques agrégées sont conservées (pages vues, pays, type d'appareil, site
-            d'origine). Aucun croisement avec d'autres sites, aucun profilage.
+            d'origine, nombre de formulaires envoyés et de clics sur nos liens téléphone et email,
+            sans leur contenu). Aucun croisement avec d'autres sites, aucun profilage.
           </p>
           <p>
             Cette mesure est exemptée de consentement au sens des recommandations de la CNIL. Tout

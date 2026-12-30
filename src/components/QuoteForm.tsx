@@ -9,11 +9,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics";
+import FormConfirmation from "@/components/FormConfirmation";
 import { quoteOptions, SERVICES_WITH_OPTIONS } from "@/data/options";
 import { motion } from "framer-motion";
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   Send,
   Sparkles,
   Globe,
@@ -62,11 +65,11 @@ const serviceTypes = [
   { id: "custom", label: "Sur mesure", icon: Sparkles, description: "Projet spécifique" }
 ];
 
-type FieldName = "name" | "email" | "phone" | "services" | "projectDetails";
+type FieldName = "name" | "email" | "phone" | "projectDetails" | "services" | "consentGiven";
 type FieldErrors = Partial<Record<FieldName, string>>;
 type ApiErrorBody = { error?: unknown; code?: unknown; field?: unknown } | null;
 
-const FIELD_ORDER: FieldName[] = ["name", "email", "phone", "services", "projectDetails"];
+const FIELD_ORDER: FieldName[] = ["name", "email", "phone", "projectDetails", "services", "consentGiven"];
 
 const isFieldName = (value: unknown): value is FieldName =>
   typeof value === "string" && (FIELD_ORDER as string[]).includes(value);
@@ -85,6 +88,7 @@ const DEFAULT_FIELD_MESSAGES: Record<FieldName, string> = {
   phone: `Numéro invalide. ${PHONE_HINT}.`,
   services: "Sélectionnez au moins un service parmi la liste.",
   projectDetails: `La description ne doit pas dépasser ${DETAILS_MAX.toLocaleString("fr-FR")} caractères.`,
+  consentGiven: "Cochez cette case pour que nous puissions vous répondre.",
 };
 
 const codeFromStatus = (status: number): string => {
@@ -173,15 +177,21 @@ const validateClient = (data: FormState): FieldErrors => {
 
   if (phone && !PHONE_REGEX.test(phone)) errors.phone = DEFAULT_FIELD_MESSAGES.phone;
 
-  if (data.services.length === 0) errors.services = "Sélectionnez au moins un service.";
+  // Une phrase suffit ; elle devient facultative quand un service est déjà choisi
+  // (carte tarif ou page service). Même règle côté serveur.
+  if (!data.projectDetails.trim() && data.services.length === 0) {
+    errors.projectDetails = "Dites-nous en une phrase ce dont vous avez besoin.";
+  } else if (data.projectDetails.length > DETAILS_MAX) {
+    errors.projectDetails = DEFAULT_FIELD_MESSAGES.projectDetails;
+  }
 
-  if (data.projectDetails.length > DETAILS_MAX) errors.projectDetails = DEFAULT_FIELD_MESSAGES.projectDetails;
+  if (!data.consentGiven) errors.consentGiven = DEFAULT_FIELD_MESSAGES.consentGiven;
 
   return errors;
 };
 
 const inputClass =
-  "bg-slate-800/50 border-white/10 text-white placeholder:text-blue-200/20 focus:border-blue-400/50 focus:bg-slate-800/80 transition-all h-11";
+  "bg-slate-800/50 border-white/10 text-white placeholder:text-blue-200/50 focus:border-blue-400/50 focus:bg-slate-800/80 transition-all h-11";
 const inputErrorClass = "border-red-400/60 focus:border-red-400";
 
 interface QuoteFormProps {
@@ -190,7 +200,7 @@ interface QuoteFormProps {
 }
 
 const QuoteForm = ({ defaultService }: QuoteFormProps) => {
-  const { toast } = useToast();
+  const { toast, dismiss } = useToast();
   const [searchParams] = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const emptyForm: FormState = defaultService
@@ -200,12 +210,17 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   // Message lu par les lecteurs d'écran (zone aria-live toujours présente dans le DOM)
   const [statusMessage, setStatusMessage] = useState("");
+  // Précisions facultatives (service, options, budget, délai), repliées par défaut
+  const [showMore, setShowMore] = useState(false);
+  // Demande envoyée : remplace le formulaire tant que le visiteur n'en refait pas une
+  const [sent, setSent] = useState<{ email: string; services: string } | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const detailsRef = useRef<HTMLTextAreaElement>(null);
   const servicesRef = useRef<HTMLFieldSetElement>(null);
+  const consentRef = useRef<HTMLButtonElement>(null);
 
   // Pre-fill form from URL parameters
   useEffect(() => {
@@ -221,6 +236,7 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
         services: [serviceId],
         projectDetails: message
       }));
+      setSent(null);
 
       // Retire les paramètres de l'URL sans passer par le routeur : setSearchParams
       // déclencherait une navigation qui perd l'ancre #devis (et donc le scroll).
@@ -245,6 +261,7 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
         : [...prev.services, serviceId]
     }));
     clearFieldError("services");
+    clearFieldError("projectDetails");
   };
 
   const handleOptionToggle = (optionId: string) => {
@@ -256,6 +273,10 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
     }));
   };
 
+  const selectedServiceLabels = serviceTypes
+    .filter(service => formData.services.includes(service.id))
+    .map(service => service.label)
+    .join(", ");
   const showOptions = formData.services.some(s => SERVICES_WITH_OPTIONS.includes(s));
 
   const focusField = (field: FieldName) => {
@@ -264,7 +285,8 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
         : field === "email" ? emailRef.current
           : field === "phone" ? phoneRef.current
             : field === "projectDetails" ? detailsRef.current
-              : servicesRef.current?.querySelector<HTMLButtonElement>("button");
+              : field === "consentGiven" ? consentRef.current
+                : servicesRef.current?.querySelector<HTMLButtonElement>("button");
     target?.focus();
   };
 
@@ -273,6 +295,7 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
     if (!first) return false;
     const count = FIELD_ORDER.filter(field => errors[field]).length;
     setFieldErrors(errors);
+    if (first === "services") setShowMore(true);
     setStatusMessage(
       `${count > 1 ? `Le formulaire contient ${count} erreurs.` : "Le formulaire contient une erreur."} ${errors[first]}`,
     );
@@ -347,23 +370,8 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
     if (isSubmitting) return;
 
     const clientErrors = validateClient(formData);
-    if (showFieldErrors(clientErrors)) {
-      toast({
-        title: "Informations manquantes",
-        description: "Veuillez corriger les champs signalés",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (!formData.consentGiven) {
-      toast({
-        title: "Consentement requis",
-        description: "Merci de confirmer avoir pris connaissance de la politique de confidentialité pour continuer",
-        variant: "destructive"
-      });
-      return;
-    }
+    // Les erreurs s'affichent sous chaque champ, avec le focus sur la première
+    if (showFieldErrors(clientErrors)) return;
 
     setIsSubmitting(true);
     setFieldErrors({});
@@ -404,13 +412,16 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
         return;
       }
 
-      toast({
-        title: "✅ Demande envoyée !",
-        description: "Vous allez recevoir un email de confirmation. Nous reviendrons vers vous sous 24 h ouvrées.",
+      trackEvent("Devis - demande", {
+        page: window.location.pathname,
+        service: formData.services[0] ?? "non précisé",
       });
+      dismiss(); // un message d'échec précédent ne doit pas rester à côté de la confirmation
+      setSent({ email: formData.email.trim(), services: selectedServiceLabels });
 
       // Reset form
       setFormData(emptyForm);
+      setShowMore(false);
     } catch (error) {
       const isTimeout = error instanceof Error && error.name === "AbortError";
       toast({
@@ -461,14 +472,36 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
           <Card className="max-w-4xl mx-auto bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-[0_0_50px_rgba(59,130,246,0.15)] relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50" />
 
+            {sent ? (
+              <CardContent className="px-6 pt-6 md:px-10">
+                <FormConfirmation
+                  title="Votre demande est bien partie"
+                  recap={[
+                    { label: "Nous vous répondrons à", value: sent.email },
+                    ...(sent.services ? [{ label: "Service", value: sent.services }] : []),
+                  ]}
+                  resetLabel="Faire une autre demande"
+                  onReset={() => setSent(null)}
+                >
+                  <p>
+                    Nous lisons votre message et revenons vers vous sous <strong className="text-white">48 h ouvrées</strong>.
+                  </p>
+                  <p className="text-sm">
+                    Un email récapitulatif vient de vous être envoyé. S'il n'arrive pas, regardez dans vos spams ou
+                    écrivez-nous à {CONTACT_EMAIL}.
+                  </p>
+                </FormConfirmation>
+              </CardContent>
+            ) : (
+            <>
             <CardHeader className="text-center pb-8 border-b border-white/5">
               <CardTitle className="text-2xl text-white">Démarrons votre projet</CardTitle>
-              <CardDescription className="text-blue-200/60">
-                Remplissez ce formulaire pour obtenir une estimation précise
+              <CardDescription className="text-blue-200/80">
+                4 champs, 1 minute. Devis gratuit et sans engagement, réponse sous 48 h ouvrées.
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-8 px-6 md:px-10">
-              <form onSubmit={handleSubmit} className="space-y-8">
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
                 {/* Zone d'annonce pour les lecteurs d'écran (toujours présente dans le DOM) */}
                 <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
                   {statusMessage}
@@ -488,12 +521,8 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
                   />
                 </div>
 
-                {/* Section: Contact */}
+                {/* Les 4 champs : nom, email, téléphone, projet */}
                 <div className="space-y-6">
-                  <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                    <span className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-sm border border-blue-500/30">1</span>
-                    Vos informations
-                  </h3>
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label htmlFor="quote-name" className="text-blue-200">Nom complet *</Label>
@@ -534,7 +563,9 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
                       <FieldError id="quote-email-error" message={fieldErrors.email} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="quote-phone" className="text-blue-200">Téléphone</Label>
+                      <Label htmlFor="quote-phone" className="text-blue-200">
+                        Téléphone <span className="font-normal text-blue-200/70">(facultatif)</span>
+                      </Label>
                       <Input
                         id="quote-phone"
                         ref={phoneRef}
@@ -544,56 +575,72 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
                         inputMode="tel"
                         value={formData.phone}
                         onChange={(e) => updateField("phone", e.target.value)}
-                        placeholder="+33 6 12 34 56 78"
+                        placeholder="06 12 34 56 78"
                         pattern={PHONE_PATTERN}
                         maxLength={PHONE_MAX}
                         title={PHONE_HINT}
                         aria-invalid={fieldErrors.phone ? true : undefined}
-                        aria-describedby={describedBy("quote-phone-help", fieldErrors.phone && "quote-phone-error")}
+                        aria-describedby={describedBy(fieldErrors.phone && "quote-phone-error")}
                         className={cn(inputClass, fieldErrors.phone && inputErrorClass)}
                       />
-                      <p id="quote-phone-help" className="text-xs text-blue-200/50">{PHONE_HINT}</p>
                       <FieldError id="quote-phone-error" message={fieldErrors.phone} />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="quote-businessType" className="text-blue-200">Type d'activité</Label>
-                      <Select
-                        value={formData.businessType}
-                        onValueChange={(value) => updateField("businessType", value)}
-                      >
-                        <SelectTrigger id="quote-businessType" className="bg-slate-800/50 border-white/10 text-white h-11 focus:ring-blue-500/30">
-                          <SelectValue placeholder="Sélectionnez votre secteur" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {businessTypes.map((type) => (
-                            <SelectItem key={type} value={type}>
-                              {type}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="quote-projectDetails" className="text-blue-200">
+                      Votre projet en une phrase {formData.services.length === 0 ? "*" : <span className="font-normal text-blue-200/70">(facultatif)</span>}
+                    </Label>
+                    <Textarea
+                      id="quote-projectDetails"
+                      ref={detailsRef}
+                      name="projectDetails"
+                      value={formData.projectDetails}
+                      onChange={(e) => updateField("projectDetails", e.target.value)}
+                      placeholder="Ex. : un site pour mon restaurant, avec la carte et la réservation en ligne"
+                      rows={3}
+                      required={formData.services.length === 0}
+                      maxLength={DETAILS_MAX}
+                      aria-invalid={fieldErrors.projectDetails ? true : undefined}
+                      aria-describedby={describedBy(fieldErrors.projectDetails && "quote-projectDetails-error")}
+                      className={cn(
+                        "bg-slate-800/50 border-white/10 text-white placeholder:text-blue-200/50 focus:border-blue-400/50 focus:bg-slate-800/80 transition-all resize-none",
+                        fieldErrors.projectDetails && inputErrorClass,
+                      )}
+                    />
+                    <FieldError id="quote-projectDetails-error" message={fieldErrors.projectDetails} />
                   </div>
                 </div>
 
-                <div className="w-full h-px bg-white/5" />
-
-                {/* Section: Services (groupe de boutons à bascule, obligatoire) */}
+                {/* Précisions facultatives : utiles pour chiffrer, jamais bloquantes */}
+                <div className="rounded-xl border border-white/10 bg-slate-800/20">
+                  <button
+                    type="button"
+                    aria-expanded={showMore}
+                    aria-controls="quote-more"
+                    onClick={() => setShowMore(open => !open)}
+                    className="flex w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  >
+                    <span>
+                      <span className="block font-medium text-white">Préciser mon projet (facultatif)</span>
+                      <span className="block text-sm text-blue-200/80">
+                        {selectedServiceLabels ? `Service choisi : ${selectedServiceLabels}` : "Service, options, budget, délai"}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={cn("h-5 w-5 shrink-0 text-blue-300 transition-transform", showMore && "rotate-180")}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div id="quote-more" hidden={!showMore} className="space-y-8 px-5 pb-6 pt-2">
+                {/* Services (groupe de boutons à bascule) */}
                 <fieldset
                   ref={servicesRef}
                   className="min-w-0"
-                  aria-describedby={describedBy("quote-services-help", fieldErrors.services && "quote-services-error")}
+                  aria-describedby={describedBy(fieldErrors.services && "quote-services-error")}
                 >
-                  <legend className="w-full">
-                    <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                      <span className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-sm border border-blue-500/30">2</span>
-                      Services souhaités *
-                    </h3>
-                  </legend>
-                  <p id="quote-services-help" className="sr-only">
-                    Obligatoire : sélectionnez un ou plusieurs services.
-                  </p>
-                  <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  <legend className="text-base font-semibold text-white">Services souhaités</legend>
+                  <div className="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                     {serviceTypes.map((service) => {
                       const Icon = service.icon;
                       const isSelected = formData.services.includes(service.id);
@@ -676,39 +723,25 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
                   </fieldset>
                 )}
 
-                <div className="w-full h-px bg-white/5" />
-
-                {/* Section: Details */}
-                <div className="space-y-6">
-                  <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                    <span className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-sm border border-blue-500/30">3</span>
-                    Détails du projet
-                  </h3>
-                  <div className="space-y-2">
-                    <Label htmlFor="quote-projectDetails" className="text-blue-200">Description</Label>
-                    <Textarea
-                      id="quote-projectDetails"
-                      ref={detailsRef}
-                      name="projectDetails"
-                      value={formData.projectDetails}
-                      onChange={(e) => updateField("projectDetails", e.target.value)}
-                      placeholder="Décrivez vos objectifs, vos références, et les fonctionnalités clés..."
-                      rows={5}
-                      maxLength={DETAILS_MAX}
-                      aria-invalid={fieldErrors.projectDetails ? true : undefined}
-                      aria-describedby={describedBy("quote-projectDetails-count", fieldErrors.projectDetails && "quote-projectDetails-error")}
-                      className={cn(
-                        "bg-slate-800/50 border-white/10 text-white placeholder:text-blue-200/20 focus:border-blue-400/50 focus:bg-slate-800/80 transition-all resize-none",
-                        fieldErrors.projectDetails && inputErrorClass,
-                      )}
-                    />
-                    <p id="quote-projectDetails-count" className="text-xs text-blue-200/50 text-right">
-                      {formData.projectDetails.length.toLocaleString("fr-FR")} / {DETAILS_MAX.toLocaleString("fr-FR")} caractères
-                    </p>
-                    <FieldError id="quote-projectDetails-error" message={fieldErrors.projectDetails} />
-                  </div>
-
-                  <div className="grid md:grid-cols-2 gap-6">
+                  <div className="grid md:grid-cols-3 gap-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="quote-businessType" className="text-blue-200">Type d'activité</Label>
+                      <Select
+                        value={formData.businessType}
+                        onValueChange={(value) => updateField("businessType", value)}
+                      >
+                        <SelectTrigger id="quote-businessType" className="bg-slate-800/50 border-white/10 text-white h-11 focus:ring-blue-500/30">
+                          <SelectValue placeholder="Sélectionnez votre secteur" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {businessTypes.map((type) => (
+                            <SelectItem key={type} value={type}>
+                              {type}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <div className="space-y-2">
                       <Label htmlFor="quote-budget" className="text-blue-200">Budget estimé</Label>
                       <Select
@@ -746,15 +779,20 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
                       </Select>
                     </div>
                   </div>
+                  </div>
                 </div>
 
                 {/* Consent */}
+                <div className="space-y-2">
                 <div className="flex items-start space-x-3 p-4 bg-blue-900/10 border border-blue-500/10 rounded-lg">
                   <Checkbox
                     id="quote-consent"
+                    ref={consentRef}
                     name="consentGiven"
                     checked={formData.consentGiven}
                     aria-required="true"
+                    aria-invalid={fieldErrors.consentGiven ? true : undefined}
+                    aria-describedby={describedBy(fieldErrors.consentGiven && "quote-consent-error")}
                     onCheckedChange={(checked) => updateField("consentGiven", checked === true)}
                     className="mt-1 border-blue-400/50 data-[state=checked]:bg-blue-500"
                   />
@@ -774,21 +812,25 @@ const QuoteForm = ({ defaultService }: QuoteFormProps) => {
                     <span> et j'accepte que mes données soient utilisées pour répondre à cette demande.</span>
                   </label>
                 </div>
+                <FieldError id="quote-consent-error" message={fieldErrors.consentGiven} />
+                </div>
 
                 <Button
                   type="submit"
-                  disabled={isSubmitting || !formData.consentGiven}
+                  disabled={isSubmitting}
                   aria-busy={isSubmitting}
                   className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold h-14 text-lg shadow-[0_0_30px_rgba(79,70,229,0.4)] hover:shadow-[0_0_40px_rgba(79,70,229,0.6)] rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group relative overflow-hidden"
                 >
                   <span className="relative z-10 flex items-center gap-2">
-                    {isSubmitting ? "Envoi en cours..." : "Envoyer ma demande"}
+                    {isSubmitting ? "Envoi en cours..." : "Demander mon devis gratuit"}
                     {!isSubmitting && <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />}
                   </span>
                   <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-purple-400/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Button>
               </form>
             </CardContent>
+            </>
+            )}
           </Card>
         </motion.div>
       </div>

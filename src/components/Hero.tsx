@@ -3,6 +3,9 @@ import { intro } from "@/lib/motion";
 import { useTypewriter } from "@/hooks/useTypewriter";
 import { scrollToId } from "@/components/HashScroll";
 import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { trackEvent } from "@/lib/analytics";
 import { projects } from "@/data/projects";
 import { useState, useEffect } from "react";
 
@@ -76,7 +79,19 @@ const Hero = () => {
             </MagneticButton>
           </div>
 
-          <p className="mt-10 text-sm text-gray-400">
+          <p className="mt-8 text-base text-gray-200">
+            Vous avez un commerce ?{" "}
+            <Link
+              to="/audit-gratuit?utm_campaign=accueil"
+              onClick={() => trackEvent("Audit gratuit - clic accueil")}
+              className="inline-flex items-center gap-1 rounded font-semibold text-cyan-300 underline underline-offset-4 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+            >
+              Demandez l'audit gratuit de votre visibilité
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
+          </p>
+
+          <p className="mt-8 text-sm text-gray-400">
             {projects.length} sites en ligne · Basés à Élancourt (78) · E-commerce, automatisation et
             applications sur étude
           </p>

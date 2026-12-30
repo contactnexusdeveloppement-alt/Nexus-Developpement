@@ -79,7 +79,7 @@ const Ecommerce = () => {
   ];
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
+    <div className="min-h-screen relative overflow-x-hidden overflow-x-clip">
       <SEO
         title="Site e-commerce dès 2 000 € HT | Nexus Développement"
         description="Boutique en ligne sur-mesure (Shopify, Stripe) : catalogue, paiement, commandes et stock. Packs dès 2 000 € HT, boutiques clients en ligne. Devis gratuit."

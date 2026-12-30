@@ -103,7 +103,9 @@ function validateBody(b: Record<string, unknown>): Validation {
   if (projectDetails === false) problems.push("description du projet");
   if (budget === false || (budget !== null && !VALID_BUDGETS.has(budget))) problems.push("budget");
   if (timeline === false || (timeline !== null && !VALID_TIMELINES.has(timeline))) problems.push("délai");
-  if (!Array.isArray(b.services) || b.services.length === 0) problems.push("services");
+  // Le service est facultatif si le projet est décrit : le formulaire court ne demande qu'une phrase.
+  if (!Array.isArray(b.services)) problems.push("services");
+  else if (b.services.length === 0 && !projectDetails) problems.push("description du projet ou service");
   if (b.consentGiven !== true) problems.push("consentement (politique de confidentialité)");
   // Les conditions sur name/email/services sont redondantes avec `problems` : elles servent au typage.
   if (problems.length > 0 || name === null || email === null || !Array.isArray(b.services)) {
@@ -238,8 +240,8 @@ export default async function handler(req: Request): Promise<Response> {
   const safeBudget = escapeHtml(data.budget ? BUDGET_LABELS[data.budget] : "");
   const safeTimeline = escapeHtml(data.timeline ? TIMELINE_LABELS[data.timeline] : "");
 
-  const servicesListHtml = data.services
-    .map((id) => `<tr><td style="padding:8px 0;color:#e2e8f0;font-size:14px;">✓ ${escapeHtml(SERVICE_LABELS[id])}</td></tr>`)
+  const servicesListHtml = (data.services.length > 0 ? data.services.map((id) => SERVICE_LABELS[id]) : ["À préciser ensemble"])
+    .map((label) => `<tr><td style="padding:8px 0;color:#e2e8f0;font-size:14px;">✓ ${escapeHtml(label)}</td></tr>`)
     .join("");
   const optionsListHtml = data.options
     .map((id) => `<tr><td style="padding:8px 0;color:#e2e8f0;font-size:14px;">＋ ${escapeHtml(OPTION_LABELS[id])}</td></tr>`)
@@ -293,7 +295,7 @@ ${safeBudget ? `<table width="100%" style="border-top:1px solid #3b82f6;padding-
 ${safeTimeline ? `<table width="100%" style="border-top:1px solid #3b82f6;padding-top:12px;margin-top:12px;"><tr><td><span style="color:#93c5fd;font-size:13px;">⏱️ Délai</span><br><span style="color:#fbbf24;font-size:15px;">${safeTimeline}</span></td></tr></table>` : ""}
 </td></tr></table>
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#1e40af;border-radius:16px;margin-bottom:20px;border:2px solid #3b82f6;"><tr><td style="padding:20px;text-align:center;">
-<p style="margin:0;color:#fff;font-size:15px;font-weight:500;">⏱️ Notre équipe vous recontactera sous <strong style="color:#7dd3fc;">24-48h</strong>.</p></td></tr></table>
+<p style="margin:0;color:#fff;font-size:15px;font-weight:500;">⏱️ Notre équipe vous recontactera sous <strong style="color:#7dd3fc;">48 h ouvrées</strong>.</p></td></tr></table>
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:10px 0;">
 <p style="margin:0;color:#e2e8f0;font-size:15px;">Cordialement,<br><strong style="color:#7dd3fc;">L'équipe Nexus Développement</strong></p>
 </td></tr></table></td></tr></table></td></tr></table></body></html>`;

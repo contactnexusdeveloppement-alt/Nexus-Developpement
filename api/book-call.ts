@@ -26,7 +26,7 @@ const VALID_TIME_SLOTS = new Set([
   "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30",
 ]);
 
-const SUCCESS_BODY = { success: true, message: "Réservation confirmée" };
+const SUCCESS_BODY = { success: true, message: "Demande d'appel envoyée" };
 
 interface ValidatedBooking {
   name: string;
@@ -171,14 +171,14 @@ export default async function handler(req: Request): Promise<Response> {
 
   // ----- Email admin -----------------------------------------------------------
 
-  const adminHtml = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Nouvelle réservation d'appel</title></head>
+  const adminHtml = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Nouvelle demande d'appel</title></head>
 <body style="margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background-color:#0f172a;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);padding:20px 10px;">
 <tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:linear-gradient(135deg,#1e3a8a 0%,#1e40af 50%,#0ea5e9 100%);border-radius:20px;overflow:hidden;">
-<tr><td style="padding:30px 20px 20px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;font-weight:700;">📞 Nouvelle Réservation d'Appel</h1></td></tr>
+<tr><td style="padding:30px 20px 20px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;font-weight:700;">📞 Nouvelle demande d'appel</h1><p style="margin:10px 0 0;color:#fde68a;font-size:15px;">Créneau à confirmer au client : répondez à cet email.</p></td></tr>
 <tr><td style="padding:10px 15px 30px;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#1e3a5a;border-radius:12px;margin-bottom:15px;border:2px solid #3b82f6;"><tr><td style="padding:20px;">
-<h2 style="margin:0 0 12px;color:#fff;font-size:16px;">📅 Détails du rendez-vous</h2>
+<h2 style="margin:0 0 12px;color:#fff;font-size:16px;">📅 Créneau demandé</h2>
 <table width="100%"><tr><td style="padding:6px 0;color:#93c5fd;font-size:13px;width:35%;">Date :</td><td style="padding:6px 0;color:#fff;font-size:14px;font-weight:600;">${safeFormattedDate}</td></tr>
 <tr><td style="padding:6px 0;color:#93c5fd;font-size:13px;">Heure :</td><td style="padding:6px 0;color:#fff;font-size:14px;font-weight:600;">${safeTimeSlot}</td></tr>
 <tr><td style="padding:6px 0;color:#93c5fd;font-size:13px;">Durée :</td><td style="padding:6px 0;color:#fff;font-size:14px;font-weight:600;">${durationLabel}</td></tr></table>
@@ -194,13 +194,13 @@ export default async function handler(req: Request): Promise<Response> {
   // ----- Email client : récapitulatif structuré (nom validé, date, heure,
   // durée, téléphone au format contrôlé) — aucun texte libre --------------------
 
-  const clientHtml = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Votre appel est confirmé</title></head>
+  const clientHtml = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Votre demande d'appel</title></head>
 <body style="margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background-color:#0f172a;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);padding:20px 10px;">
 <tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:linear-gradient(135deg,#1e3a8a 0%,#1e40af 50%,#0ea5e9 100%);border-radius:20px;overflow:hidden;">
 <tr><td style="padding:30px 20px 20px;text-align:center;">
-<h1 style="margin:0;color:#fff;font-size:24px;font-weight:700;">✅ Votre appel est confirmé !</h1>
-<p style="margin:10px 0 0;color:#93c5fd;font-size:15px;">Merci ${safeName} pour votre réservation</p>
+<h1 style="margin:0;color:#fff;font-size:24px;font-weight:700;">📞 Votre demande d'appel est bien reçue</h1>
+<p style="margin:10px 0 0;color:#93c5fd;font-size:15px;">Merci ${safeName}, nous vous confirmons le créneau par email</p>
 </td></tr>
 <tr><td style="padding:10px 15px 30px;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#1e3a5a;border-radius:12px;margin-bottom:15px;border:2px solid #3b82f6;"><tr><td style="padding:20px;">
@@ -211,7 +211,7 @@ export default async function handler(req: Request): Promise<Response> {
 </td></tr></table>
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#1e3a5a;border-radius:12px;border:2px solid #3b82f6;"><tr><td style="padding:20px;">
 <h2 style="margin:0 0 12px;color:#fff;font-size:16px;">📞 Comment ça se passe ?</h2>
-<p style="margin:0 0 12px;color:#e2e8f0;font-size:14px;line-height:1.5;">Nous vous appellerons au numéro <strong style="color:#38bdf8;">${safePhone}</strong> à l'heure convenue.</p>
+<p style="margin:0 0 12px;color:#e2e8f0;font-size:14px;line-height:1.5;">Nous vérifions ce créneau et vous le confirmons par email ; s'il n'est plus libre, nous vous en proposons un autre. Nous vous appellerons ensuite au <strong style="color:#38bdf8;">${safePhone}</strong>.</p>
 <p style="margin:0;color:#e2e8f0;font-size:14px;line-height:1.5;">Pour modifier ou annuler, écrivez à <a href="mailto:${safeAdminEmail}" style="color:#38bdf8;">${safeAdminEmail}</a>.</p>
 </td></tr></table>
 </td></tr></table></td></tr></table></body></html>`;
@@ -223,13 +223,13 @@ export default async function handler(req: Request): Promise<Response> {
       from: FROM_EMAIL,
       to: [ADMIN_EMAIL],
       reply_to: data.email,
-      subject: `📞 Nouvelle réservation - ${data.name}`,
+      subject: `📞 Demande d'appel à confirmer - ${data.name}`,
       html: adminHtml,
     },
     client: {
       from: FROM_EMAIL,
       to: [data.email],
-      subject: `✅ Confirmation de votre appel - ${formattedDate} à ${data.time_slot}`,
+      subject: `Votre demande d'appel : ${formattedDate} à ${data.time_slot}`,
       html: clientHtml,
     },
   });

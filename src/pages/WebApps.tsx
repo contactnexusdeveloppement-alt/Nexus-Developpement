@@ -60,7 +60,7 @@ const WebApps = () => {
     ];
 
     return (
-        <div className="min-h-screen relative overflow-x-hidden">
+        <div className="min-h-screen relative overflow-x-hidden overflow-x-clip">
             <SEO
                 title="Application web sur-mesure dès 5 000 € | Nexus Développement"
                 description="Agence de développement web à Élancourt (78) : applications web, SaaS et outils métier sur-mesure pour TPE et PME. Dès 5 000 € HT, devis gratuit."

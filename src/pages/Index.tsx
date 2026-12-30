@@ -28,7 +28,7 @@ const FormPlaceholder = ({ id, minHeight }: { id: string; minHeight: string }) =
 
 const Index = () => {
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
+    <div className="min-h-screen relative overflow-x-hidden overflow-x-clip">
       <SEO
         title="Nexus Développement | Agence web Élancourt, Yvelines (78)"
         description="Agence web à Élancourt (78) : création et refonte de sites, e-commerce et automatisation pour TPE et PME. Tarifs publics dès 950 € HT, devis gratuit."
@@ -37,7 +37,7 @@ const Index = () => {
 
       {/* Skip Link for accessibility */}
       <a
-        href="#services"
+        href="#portfolio"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:bg-blue-500 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
       >
         Aller au contenu principal
@@ -52,9 +52,10 @@ const Index = () => {
       <div className="relative z-10">
         <Navigation />
         <Hero />
+        {/* Les preuves avant les arguments : réalisations juste après l'accroche */}
+        <Portfolio />
         <Services />
         <Testimonials />
-        <Portfolio />
         <Methodology />
         <Pricing />
 
@@ -63,8 +64,8 @@ const Index = () => {
             <CallBooking />
           </Suspense>
         </ClientOnly>
-        <ClientOnly fallback={<FormPlaceholder id="devis" minHeight="min-h-[900px]" />}>
-          <Suspense fallback={<FormPlaceholder id="devis" minHeight="min-h-[900px]" />}>
+        <ClientOnly fallback={<FormPlaceholder id="devis" minHeight="min-h-[760px]" />}>
+          <Suspense fallback={<FormPlaceholder id="devis" minHeight="min-h-[760px]" />}>
             <QuoteForm />
           </Suspense>
         </ClientOnly>
