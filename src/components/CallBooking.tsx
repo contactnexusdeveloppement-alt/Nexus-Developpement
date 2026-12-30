@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { trackEvent } from '@/lib/analytics';
+import FormConfirmation from '@/components/FormConfirmation';
 import { Phone, Clock, CalendarDays, User, Mail, ChevronRight, ChevronLeft, Check, AlertCircle } from 'lucide-react';
 import { format, addDays, isWeekend, isBefore, startOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -97,7 +99,7 @@ const inputClass =
 const inputErrorClass = 'border-red-400/60 focus:border-red-400';
 
 export function CallBooking() {
-  const { toast } = useToast();
+  const { toast, dismiss } = useToast();
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string>('');
   const [selectedDuration, setSelectedDuration] = useState<number>(30);
@@ -112,6 +114,8 @@ export function CallBooking() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   // Message lu par les lecteurs d'écran (zone aria-live toujours présente dans le DOM)
   const [statusMessage, setStatusMessage] = useState('');
+  // Demande envoyée : remplace le formulaire tant que le visiteur n'en refait pas une
+  const [sent, setSent] = useState<{ slot: string; duration: string; phone: string } | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -245,14 +249,14 @@ export function CallBooking() {
       case 'upstream_error':
       case 'not_configured':
         toast({
-          title: 'Réservation impossible',
+          title: 'Envoi impossible',
           description: SEND_FAILED_MESSAGE,
           variant: 'destructive',
         });
         return;
       case 'payload_too_large':
         toast({
-          title: 'Réservation impossible',
+          title: 'Envoi impossible',
           description: `${serverMessage ?? "Le service d'envoi est momentanément indisponible."} Écrivez-nous directement à ${CONTACT_EMAIL}.`,
           variant: 'destructive',
         });
@@ -271,14 +275,8 @@ export function CallBooking() {
     if (isSubmitting) return;
 
     const clientErrors = validateClient();
-    if (showFieldErrors(clientErrors)) {
-      toast({
-        title: 'Informations manquantes',
-        description: 'Veuillez corriger les champs signalés',
-        variant: 'destructive',
-      });
-      return;
-    }
+    // Les erreurs s'affichent sous chaque champ, avec le focus sur la première
+    if (showFieldErrors(clientErrors)) return;
     // validateClient garantit que la date et l'horaire sont définis
     if (!selectedDate) return;
 
@@ -315,9 +313,13 @@ export function CallBooking() {
         return;
       }
 
-      toast({
-        title: "Réservation confirmée ! 📞",
-        description: `Votre appel est prévu le ${format(selectedDate, 'EEEE d MMMM', { locale: fr })} à ${selectedTime}. Vous recevrez un email de confirmation.`,
+      trackEvent("Appel - demande", { page: window.location.pathname, duree: selectedDuration });
+      dismiss(); // un message d'échec précédent ne doit pas rester à côté de la confirmation
+      // Les créneaux ne sont pas vérifiés : on parle de demande, jamais de rendez-vous confirmé.
+      setSent({
+        slot: `${format(selectedDate, 'EEEE d MMMM', { locale: fr })} à ${selectedTime}`,
+        duration: DURATIONS.find(d => d.value === selectedDuration)?.label ?? `${selectedDuration} min`,
+        phone: phone.trim(),
       });
 
       // Reset form
@@ -377,7 +379,7 @@ export function CallBooking() {
             className="text-3xl md:text-5xl font-bold mb-4 pb-3 leading-relaxed"
           >
             <span className="bg-gradient-to-r from-blue-400 via-cyan-200 to-blue-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(59,130,246,0.6)]">
-              Réservez un appel
+              Demandez un appel
             </span>
           </motion.h2>
           <motion.p
@@ -387,7 +389,7 @@ export function CallBooking() {
             transition={{ delay: 0.1 }}
             className="text-blue-100/80 max-w-2xl mx-auto text-lg"
           >
-            Choisissez un créneau qui vous convient et discutons de votre projet
+            Proposez le créneau qui vous arrange, nous vous le confirmons par email
           </motion.p>
         </div>
 
@@ -400,6 +402,30 @@ export function CallBooking() {
           >
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
 
+            {sent ? (
+              <div className="relative z-10">
+                <FormConfirmation
+                  title="Votre demande d'appel est bien partie"
+                  recap={[
+                    { label: 'Créneau demandé', value: sent.slot },
+                    { label: 'Durée', value: sent.duration },
+                    { label: 'Nous vous appellerons au', value: sent.phone },
+                  ]}
+                  resetLabel="Demander un autre créneau"
+                  onReset={() => setSent(null)}
+                >
+                  <p>
+                    Nous vérifions ce créneau et vous le confirmons par email. S'il n'est plus libre, nous vous en
+                    proposons un autre.
+                  </p>
+                  <p className="text-sm">
+                    Un email récapitulatif vient de vous être envoyé. S'il n'arrive pas, regardez dans vos spams ou
+                    écrivez-nous à {CONTACT_EMAIL}.
+                  </p>
+                </FormConfirmation>
+              </div>
+            ) : (
+            <>
             {/* Step indicators */}
             <div className="flex justify-center mb-10 relative z-10" role="navigation" aria-label="Étapes du formulaire">
               <div className="flex items-center gap-4">
@@ -521,7 +547,7 @@ export function CallBooking() {
                   >
                     <div className="text-center space-y-2 mb-6">
                       <h3 className="text-2xl font-semibold text-white">Vos disponibilités</h3>
-                      <p className="text-blue-200/60">Sélectionnez une date et une heure de rendez-vous</p>
+                      <p className="text-blue-200/60">Proposez une date et une heure</p>
                     </div>
 
                     <div className="grid lg:grid-cols-2 gap-8 items-start">
@@ -798,15 +824,17 @@ export function CallBooking() {
                         {isSubmitting ? (
                           <div className="flex items-center gap-2">
                             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" aria-hidden="true" />
-                            Validation...
+                            Envoi...
                           </div>
-                        ) : 'Confirmer le rendez-vous'}
+                        ) : 'Demander cet appel'}
                       </Button>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </form>
+            </>
+            )}
           </motion.div>
         </div>
       </div>

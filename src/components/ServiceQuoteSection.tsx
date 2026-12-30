@@ -11,7 +11,7 @@ const QuoteForm = lazy(() => import("@/components/QuoteForm"));
  * fonctionnent avant le montage du formulaire.
  */
 const Placeholder = () => (
-  <section id="devis" className="min-h-[900px] scroll-mt-32" aria-busy="true" aria-label="Chargement du formulaire" />
+  <section id="devis" className="min-h-[760px] scroll-mt-32" aria-busy="true" aria-label="Chargement du formulaire" />
 );
 
 const ServiceQuoteSection = ({ service }: { service: string }) => (

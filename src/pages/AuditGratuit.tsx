@@ -112,7 +112,11 @@ const AuditGratuit = () => {
           </section>
 
           <p className="mt-8 text-center text-sm text-slate-300">
-            Théo, Nexus Développement · Lyon 6<sup>e</sup>
+            {campaign === "accueil" ? (
+              "Nexus Développement · Élancourt (78)"
+            ) : (
+              <>Théo, Nexus Développement · Lyon 6<sup>e</sup></>
+            )}
           </p>
 
           <footer className="mt-6 text-center text-[11px] uppercase tracking-wider text-slate-500 space-x-2">

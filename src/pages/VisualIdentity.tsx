@@ -44,7 +44,7 @@ const VisualIdentity = () => {
     ];
 
     return (
-        <div className="min-h-screen relative overflow-x-hidden">
+        <div className="min-h-screen relative overflow-x-hidden overflow-x-clip">
             <SEO
                 title="Création de logo et identité visuelle | Nexus Développement"
                 description="Logo professionnel dès 250 € HT, logo et supports 600 €, branding complet 1 200 €. Fichiers sources et cession des droits inclus. Agence à Élancourt (78)."

@@ -213,7 +213,7 @@ const ProjectsCatalog = () => {
     };
 
     return (
-        <div className="min-h-screen text-white relative overflow-x-hidden">
+        <div className="min-h-screen text-white relative overflow-x-hidden overflow-x-clip">
             <SEO
                 title="Nos réalisations : sites en ligne | Nexus Développement"
                 description="Sites réalisés par Nexus Développement et en ligne : boutiques e-commerce, salle de sport, pizzeria, atelier de pâtisserie. Visitez-les et demandez votre devis."

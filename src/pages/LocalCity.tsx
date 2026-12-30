@@ -104,7 +104,7 @@ const LocalCity = ({ slug }: LocalCityProps) => {
   const description = `Agence web à ${city.distanceFromElancourt} de ${city.name} : sites dès 950 € HT, e-commerce, applications et automatisation pour TPE et PME. Devis gratuit.`;
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
+    <div className="min-h-screen relative overflow-x-hidden overflow-x-clip">
       <SEO
         title={title}
         description={description}

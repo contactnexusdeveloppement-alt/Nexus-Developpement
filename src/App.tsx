@@ -7,6 +7,7 @@ import React, { Suspense, lazy } from "react";
 // Import statique : l'accueil est hydraté à partir du HTML pré-rendu (voir main.tsx).
 import Index from "./pages/Index";
 import ScrollToTop from "./components/ScrollToTop";
+import ContactClickTracker from "@/components/ContactClickTracker";
 import ClientOnly from "./components/ClientOnly";
 // Mesure d'audience sans cookie (Vercel Web Analytics) : pages vues agrégées,
 // aucune donnée personnelle stockée. Inactif tant que l'option n'est pas
@@ -56,6 +57,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <Analytics />
+        <ContactClickTracker />
       </ClientOnly>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <ErrorBoundary>

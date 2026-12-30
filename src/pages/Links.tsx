@@ -51,7 +51,7 @@ const LINKS: LinkItem[] = [
   {
     icon: "📩",
     title: "Demander un devis",
-    description: "Réponse sous 24 h",
+    description: "Réponse sous 48 h ouvrées",
     href: "/#devis",
     internal: true,
   },

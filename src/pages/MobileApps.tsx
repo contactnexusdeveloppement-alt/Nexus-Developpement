@@ -44,7 +44,7 @@ const MobileApps = () => {
     ];
 
     return (
-        <div className="min-h-screen relative overflow-x-hidden">
+        <div className="min-h-screen relative overflow-x-hidden overflow-x-clip">
             <SEO
                 title="Agence application mobile (78) | Nexus Développement"
                 description="Création d'applications mobiles iOS et Android pour les entreprises de Saint-Quentin-en-Yvelines et des Yvelines. Dès 4 000 € HT, devis gratuit."

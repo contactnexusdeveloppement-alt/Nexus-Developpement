@@ -65,7 +65,7 @@ const WebsiteCreation = () => {
   ];
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
+    <div className="min-h-screen relative overflow-x-hidden overflow-x-clip">
       <SEO
         title="Création de site internet dès 950 € HT | Nexus Développement"
         description="Site vitrine sur-mesure pour TPE, PME et artisans des Yvelines : 3 packs de 950 à 4 000 € HT, livraison dès 10 jours ouvrés, SEO inclus. Devis gratuit."
